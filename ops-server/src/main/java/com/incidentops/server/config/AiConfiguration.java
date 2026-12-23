@@ -2,6 +2,9 @@ package com.incidentops.server.config;
 
 import com.incidentops.ai.classification.IncidentClassificationService;
 import com.incidentops.ai.config.AiModelFactory;
+import com.incidentops.ai.rag.RunbookChunkRetriever;
+import com.incidentops.ai.rag.RunbookRagService;
+import com.incidentops.ai.rag.TextChunker;
 import dev.langchain4j.model.chat.ChatModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import jakarta.validation.Validator;
@@ -32,5 +35,15 @@ public class AiConfiguration {
     @Bean
     public IncidentClassificationService incidentClassificationService(ChatModel chatModel, Validator validator) {
         return new IncidentClassificationService(chatModel, validator);
+    }
+
+    @Bean
+    public TextChunker textChunker() {
+        return new TextChunker();
+    }
+
+    @Bean
+    public RunbookRagService runbookRagService(ChatModel chatModel, RunbookChunkRetriever retriever) {
+        return new RunbookRagService(chatModel, retriever);
     }
 }
