@@ -20,11 +20,11 @@ override.tf.json
 # Java / Gradle / Maven
 .gradle/
 build/
-!gradle/wrapper/gradle-wrapper.jar
 target/
 backend/target/
 lambda/target/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.war
 *.ear
 *.class
