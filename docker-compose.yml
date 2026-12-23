@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: incidentops-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-incidentops}
+      POSTGRES_USER: ${POSTGRES_USER:-incidentops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incidentops}
+    ports:
+      - "5432:5432"
+    volumes:
+      - incidentops_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-incidentops} -d ${POSTGRES_DB:-incidentops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: incidentops-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-incidentops}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-incidentops}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - incidentops_rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional Dockerized Ollama service; omit if running Ollama natively on the host.
+  # Start with: docker compose --profile ollama up -d
+  # Then pull lightweight CPU-friendly models:
+  #   docker exec -it incidentops-ollama ollama pull qwen2.5:3b
+  #   docker exec -it incidentops-ollama ollama pull all-minilm
+  ollama:
+    image: ollama/ollama:latest
+    container_name: incidentops-ollama
+    profiles:
+      - ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - incidentops_ollama:/root/.ollama
+
+volumes:
+  incidentops_pgdata:
+  incidentops_rabbitmq:
+  incidentops_ollama:

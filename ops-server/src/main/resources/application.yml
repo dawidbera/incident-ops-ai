@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: incident-ops-server
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/incidentops}
+    username: ${SPRING_DATASOURCE_USERNAME:incidentops}
+    password: ${SPRING_DATASOURCE_PASSWORD:incidentops}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:incidentops}
+    password: ${RABBITMQ_PASSWORD:incidentops}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+incidentops:
+  ai:
+    # Default local provider for 10-16 GiB CPU-only hosts; override with 'OPENAI' in profile 'api'.
+    provider: ${INCIDENTOPS_AI_PROVIDER:OLLAMA}
+    base-url: ${INCIDENTOPS_AI_BASE_URL:http://localhost:11434}
+    api-key: ${INCIDENTOPS_AI_API_KEY:}
+    chat-model: ${INCIDENTOPS_AI_CHAT_MODEL:qwen2.5:3b}
+    embedding-model: ${INCIDENTOPS_AI_EMBEDDING_MODEL:all-minilm}
+    temperature: ${INCIDENTOPS_AI_TEMPERATURE:0.2}
+    timeout-seconds: ${INCIDENTOPS_AI_TIMEOUT_SECONDS:90}

@@ -1,0 +1,33 @@
+[versions]
+springBoot = "3.5.16"
+springDependencyManagement = "1.1.7"
+langchain4j = "1.25.0"
+picocli = "4.7.6"
+assertj = "3.27.3"
+mockito = "5.16.1"
+testcontainers = "1.20.6"
+flyway = "11.3.4"
+
+[libraries]
+langchain4j-bom = { module = "dev.langchain4j:langchain4j-bom", version.ref = "langchain4j" }
+langchain4j-core = { module = "dev.langchain4j:langchain4j" }
+langchain4j-ollama = { module = "dev.langchain4j:langchain4j-ollama" }
+langchain4j-open-ai = { module = "dev.langchain4j:langchain4j-open-ai" }
+langchain4j-pgvector = { module = "dev.langchain4j:langchain4j-pgvector" }
+
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "picocli" }
+
+jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version = "3.1.0" }
+hibernate-validator = { module = "org.hibernate.validator:hibernate-validator", version = "8.0.2.Final" }
+
+assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter", version.ref = "testcontainers" }
+testcontainers-postgresql = { module = "org.testcontainers:postgresql", version.ref = "testcontainers" }
+testcontainers-rabbitmq = { module = "org.testcontainers:rabbitmq", version.ref = "testcontainers" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }

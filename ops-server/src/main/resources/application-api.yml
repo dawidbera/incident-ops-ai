@@ -1,0 +1,8 @@
+# Optional profile for external OpenAI-compatible APIs (run with --spring.profiles.active=api)
+incidentops:
+  ai:
+    provider: OPENAI
+    base-url: ${INCIDENTOPS_AI_BASE_URL:https://api.openai.com/v1}
+    api-key: ${INCIDENTOPS_AI_API_KEY}
+    chat-model: ${INCIDENTOPS_AI_CHAT_MODEL:gpt-4o-mini}
+    embedding-model: ${INCIDENTOPS_AI_EMBEDDING_MODEL:text-embedding-3-small}
