@@ -5,6 +5,9 @@ plugins {
 dependencies {
     implementation(project(":ai-core"))
     implementation(libs.picocli)
+    implementation(libs.jackson.databind)
+    implementation(libs.hibernate.validator)
+    implementation("org.glassfish.expressly:expressly:5.0.0")
     annotationProcessor(libs.picocli.codegen)
 
     testImplementation(platform("org.junit:junit-bom:5.11.4"))

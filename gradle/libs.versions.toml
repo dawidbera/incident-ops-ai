@@ -20,6 +20,7 @@ picocli-codegen = { module = "info.picocli:picocli-codegen", version.ref = "pico
 
 jakarta-validation-api = { module = "jakarta.validation:jakarta.validation-api", version = "3.1.0" }
 hibernate-validator = { module = "org.hibernate.validator:hibernate-validator", version = "8.0.2.Final" }
+jackson-databind = { module = "com.fasterxml.jackson.core:jackson-databind", version = "2.19.0" }
 
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
 mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
