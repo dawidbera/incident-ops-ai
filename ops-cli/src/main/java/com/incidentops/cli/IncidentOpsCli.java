@@ -12,9 +12,13 @@ import java.util.concurrent.Callable;
         name = "ops-cli",
         mixinStandardHelpOptions = true,
         version = "0.1.0",
-        description = "IncidentOps AI developer CLI for log analysis and incident submission.",
+        description = "IncidentOps AI developer CLI for log analysis, runbook Q&A, chat, and incident reporting.",
         subcommands = {
-                AnalyzeLogCommand.class
+                AnalyzeLogCommand.class,
+                AskCommand.class,
+                ChatCommand.class,
+                ReportCommand.class,
+                StatusCommand.class
         }
 )
 public class IncidentOpsCli implements Callable<Integer> {

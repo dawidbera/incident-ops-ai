@@ -34,11 +34,6 @@ import java.util.function.Supplier;
 )
 public class AnalyzeLogCommand implements Callable<Integer> {
 
-    public enum OutputFormat {
-        text,
-        json
-    }
-
     @Parameters(index = "0", description = "Path to log file, or '-' to read from stdin.")
     private String inputPath;
 
@@ -51,11 +46,11 @@ public class AnalyzeLogCommand implements Callable<Integer> {
     @Option(names = "--submit", description = "Submit the diagnosed incident to ops-server.")
     private boolean submit;
 
-    @Option(names = "--server-url", defaultValue = "http://localhost:8080", description = "ops-server base URL.")
-    private String serverUrl = "http://localhost:8080";
+    @Option(names = "--server-url", description = "ops-server base URL (default: INCIDENTOPS_SERVER_URL or http://localhost:8080).")
+    private String serverUrl;
 
-    @Option(names = "--reporter", defaultValue = "cli-user@localhost", description = "Reporter email/identifier.")
-    private String reporter = "cli-user@localhost";
+    @Option(names = "--reporter", description = "Reporter email/identifier (default: INCIDENTOPS_REPORTER or OS user).")
+    private String reporter;
 
     @Option(names = "--ollama-url", description = "Override Ollama base URL (default: http://localhost:11434).")
     private String ollamaUrl;
@@ -113,7 +108,7 @@ public class AnalyzeLogCommand implements Callable<Integer> {
             if (submit) {
                 String description = formatIncidentDescription(diagnosis, rawLog);
                 String response = new IncidentSubmitClient(objectMapper)
-                        .submit(serverUrl, reporter, description);
+                        .submit(CliDefaults.resolveServerUrl(serverUrl), CliDefaults.resolveReporter(reporter), description);
                 out.println("\nSubmitted to ops-server: " + response);
             }
             return 0;

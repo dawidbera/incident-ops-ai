@@ -190,6 +190,24 @@ Analyze from `stdin`, print JSON, and submit directly as an incident:
 cat app.log | ./ops-cli/build/install/ops-cli/bin/ops-cli analyze-log - --service orders-service --submit --reporter dev@example.com
 ```
 
+Short terminal commands for interacting with `ops-server` using default settings (`INCIDENTOPS_SERVER_URL`, `INCIDENTOPS_ROLE`, `INCIDENTOPS_SESSION_ID`, `INCIDENTOPS_REPORTER`, `INCIDENTOPS_ACTOR`):
+
+```bash
+# Ask runbook RAG (optional --service, --role, --top-k)
+ops-cli ask "How do I diagnose HikariCP pool exhaustion?" --service orders-service --role DEV
+
+# Chat with the operational assistant (uses default session 'cli-session')
+ops-cli chat "Check orders-service status and escalate active DB incident to dba-oncall." --role SRE
+ops-cli chat "Confirm escalation" --role SRE --confirm
+
+# Submit an incident and wait for AI classification
+ops-cli report "Orders service fails with HikariPool-1 timeout" --wait
+
+# Check one incident or list recent incidents
+ops-cli status
+ops-cli status <incident-uuid>
+```
+
 ## API Reference
 
 | Method & Path | Purpose | Success Status |
