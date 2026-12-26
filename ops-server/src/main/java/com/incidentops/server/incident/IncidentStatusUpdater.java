@@ -8,5 +8,8 @@ import java.util.UUID;
  */
 public interface IncidentStatusUpdater {
 
+    /**
+     * Marks the given incident as {@code FAILED} when message retries are exhausted.
+     */
     void markFailed(UUID incidentId);
 }

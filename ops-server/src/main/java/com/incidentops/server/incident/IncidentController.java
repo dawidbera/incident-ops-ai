@@ -27,21 +27,33 @@ public class IncidentController {
 
     private final IncidentService incidentService;
 
+    /**
+     * Creates the incident REST controller backed by {@link IncidentService}.
+     */
     public IncidentController(IncidentService incidentService) {
         this.incidentService = incidentService;
     }
 
+    /**
+     * Accepts a raw incident report and queues it for asynchronous classification.
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     public CreateIncidentResponse submitIncident(@Valid @RequestBody CreateIncidentRequest request) {
         return incidentService.submitIncident(request);
     }
 
+    /**
+     * Returns full details and classification for a single incident UUID.
+     */
     @GetMapping("/{id}")
     public IncidentResponse getIncident(@PathVariable UUID id) {
         return incidentService.getIncident(id);
     }
 
+    /**
+     * Lists incidents optionally filtered by status, severity, and affected service.
+     */
     @GetMapping
     public List<IncidentResponse> listIncidents(
             @RequestParam(required = false) IncidentStatus status,

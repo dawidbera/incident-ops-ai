@@ -24,6 +24,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
     private final EmbeddingModel embeddingModel;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Creates the pgvector runbook chunk store.
+     */
     public RunbookChunkStore(
             NamedParameterJdbcTemplate jdbcTemplate,
             EmbeddingModel embeddingModel,
@@ -34,6 +37,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * Counts indexed chunks belonging to {@code documentId}.
+     */
     public int countChunks(UUID documentId) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM runbook_chunks WHERE document_id = :documentId",
@@ -43,6 +49,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
         return count == null ? 0 : count;
     }
 
+    /**
+     * Removes all existing chunks for {@code documentId} prior to re-indexing.
+     */
     public void deleteByDocumentId(UUID documentId) {
         jdbcTemplate.update(
                 "DELETE FROM runbook_chunks WHERE document_id = :documentId",
@@ -50,6 +59,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
         );
     }
 
+    /**
+     * Inserts a single chunk along with serialized JSON metadata and its pgvector embedding.
+     */
     public void insertChunk(
             UUID documentId,
             int chunkIndex,
@@ -80,6 +92,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
         );
     }
 
+    /**
+     * Executes cosine similarity search filtered by {@code callerRole} visibility and optional service name.
+     */
     @Override
     public List<RetrievedChunk> retrieve(String question, String serviceName, AccessLevel callerRole, int topK) {
         float[] queryVector = embeddingModel.embed(question).content().vector();
@@ -119,6 +134,9 @@ public class RunbookChunkStore implements RunbookChunkRetriever {
         );
     }
 
+    /**
+     * Formats a float array into pgvector's bracketed text representation.
+     */
     private static String toVectorLiteral(float[] vector) {
         StringBuilder sb = new StringBuilder(vector.length * 8 + 2);
         sb.append('[');

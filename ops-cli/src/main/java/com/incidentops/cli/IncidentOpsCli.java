@@ -19,11 +19,17 @@ import java.util.concurrent.Callable;
 )
 public class IncidentOpsCli implements Callable<Integer> {
 
+    /**
+     * CLI process entrypoint delegating execution to Picocli.
+     */
     public static void main(String[] args) {
         int exitCode = new CommandLine(new IncidentOpsCli()).execute(args);
         System.exit(exitCode);
     }
 
+    /**
+     * Prints usage help when {@code ops-cli} is invoked without a subcommand.
+     */
     @Override
     public Integer call() {
         CommandLine.usage(this, System.out);

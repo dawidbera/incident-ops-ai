@@ -11,16 +11,34 @@ import java.util.UUID;
  */
 public interface IncidentBackendPort {
 
+    /**
+     * Returns up to {@code limit} classified incidents semantically closest to {@code query}.
+     */
     List<IncidentSummaryView> findSimilarIncidents(String query, int limit);
 
+    /**
+     * Lists recent incidents ordered newest-first, optionally filtered by {@code serviceName}.
+     */
     List<IncidentSummaryView> listRecentIncidents(String serviceName, int limit);
 
+    /**
+     * Fetches summary details for a single incident by UUID.
+     */
     IncidentSummaryView getIncidentDetails(UUID incidentId);
 
+    /**
+     * Computes aggregated health status for {@code serviceName} from stored incidents.
+     */
     ServiceHealthView getServiceStatus(String serviceName);
 
+    /**
+     * Searches indexed runbooks visible to {@code role}, optionally filtered by {@code serviceName}.
+     */
     List<RunbookCitation> searchRunbooks(String query, String serviceName, AccessLevel role, int limit);
 
+    /**
+     * Persists a confirmed escalation for {@code incidentId} and marks it escalated.
+     */
     EscalationResultView escalateIncident(UUID incidentId, String targetTeam, String reason, String confirmedBy);
 
     /**

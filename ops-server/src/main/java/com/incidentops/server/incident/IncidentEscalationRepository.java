@@ -10,5 +10,8 @@ import java.util.UUID;
  */
 public interface IncidentEscalationRepository extends JpaRepository<IncidentEscalationEntity, UUID> {
 
+    /**
+     * Returns all escalations recorded for an incident ordered newest-first.
+     */
     List<IncidentEscalationEntity> findByIncidentIdOrderByCreatedAtDesc(UUID incidentId);
 }

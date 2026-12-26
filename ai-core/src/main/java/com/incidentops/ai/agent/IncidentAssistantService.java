@@ -17,6 +17,9 @@ public class IncidentAssistantService {
     private final IncidentAssistant assistant;
     private final IncidentTools tools;
 
+    /**
+     * Builds the LangChain4j assistant service with session memory window and registered tools.
+     */
     public IncidentAssistantService(
             ChatModel chatModel,
             ChatMemoryStore chatMemoryStore,

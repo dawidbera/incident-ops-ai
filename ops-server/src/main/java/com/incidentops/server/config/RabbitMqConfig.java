@@ -37,16 +37,25 @@ public class RabbitMqConfig {
     public static final String DLQ_QUEUE = "incidents.dlq";
     public static final String DLQ_ROUTING_KEY = "incidents.dlq";
 
+    /**
+     * Declares the durable direct exchange receiving new incident ingestion messages.
+     */
     @Bean
     public DirectExchange incidentsExchange() {
         return new DirectExchange(INCIDENTS_EXCHANGE, true, false);
     }
 
+    /**
+     * Declares the durable dead-letter exchange receiving exhausted incident messages.
+     */
     @Bean
     public DirectExchange incidentsDlqExchange() {
         return new DirectExchange(DLQ_EXCHANGE, true, false);
     }
 
+    /**
+     * Declares the durable work queue wired to route rejected messages to {@code incidents.dlq}.
+     */
     @Bean
     public Queue incidentsIngestQueue() {
         return QueueBuilder.durable(INGEST_QUEUE)
@@ -55,26 +64,41 @@ public class RabbitMqConfig {
                 .build();
     }
 
+    /**
+     * Declares the durable Dead Letter Queue holding failed incident messages for inspection.
+     */
     @Bean
     public Queue incidentsDlq() {
         return QueueBuilder.durable(DLQ_QUEUE).build();
     }
 
+    /**
+     * Binds {@code incidents.ingest} to {@code incidents.exchange}.
+     */
     @Bean
     public Binding incidentsIngestBinding(Queue incidentsIngestQueue, DirectExchange incidentsExchange) {
         return BindingBuilder.bind(incidentsIngestQueue).to(incidentsExchange).with(INGEST_ROUTING_KEY);
     }
 
+    /**
+     * Binds {@code incidents.dlq} to {@code incidents.dlq.exchange}.
+     */
     @Bean
     public Binding incidentsDlqBinding(Queue incidentsDlq, DirectExchange incidentsDlqExchange) {
         return BindingBuilder.bind(incidentsDlq).to(incidentsDlqExchange).with(DLQ_ROUTING_KEY);
     }
 
+    /**
+     * Serializes AMQP payloads as JSON using the Spring Boot {@link ObjectMapper}.
+     */
     @Bean
     public MessageConverter jacksonMessageConverter(ObjectMapper objectMapper) {
         return new Jackson2JsonMessageConverter(objectMapper);
     }
 
+    /**
+     * Configures 3-attempt exponential backoff and marks DB records {@code FAILED} before DLQ routing.
+     */
     @Bean
     public RetryOperationsInterceptor incidentRetryInterceptor(
             ObjectMapper objectMapper,
@@ -104,6 +128,9 @@ public class RabbitMqConfig {
                 .build();
     }
 
+    /**
+     * Configures listener container with {@code prefetch=1} so slow LLM calls do not starve workers.
+     */
     @Bean
     public SimpleRabbitListenerContainerFactory rabbitListenerContainerFactory(
             ConnectionFactory connectionFactory,

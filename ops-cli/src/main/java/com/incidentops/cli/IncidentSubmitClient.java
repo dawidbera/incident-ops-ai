@@ -19,6 +19,9 @@ public class IncidentSubmitClient {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Initializes an HTTP client using the supplied Jackson {@link ObjectMapper}.
+     */
     public IncidentSubmitClient(ObjectMapper objectMapper) {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))

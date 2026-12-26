@@ -14,10 +14,16 @@ public final class TextChunker {
     private final int maxChars;
     private final int overlapChars;
 
+    /**
+     * Creates a chunker with default window size (800 chars) and overlap (120 chars).
+     */
     public TextChunker() {
         this(DEFAULT_MAX_CHARS, DEFAULT_OVERLAP_CHARS);
     }
 
+    /**
+     * Creates a chunker with explicit bounds; requires {@code 0 <= overlapChars < maxChars}.
+     */
     public TextChunker(int maxChars, int overlapChars) {
         if (maxChars <= 0) {
             throw new IllegalArgumentException("maxChars must be positive");
@@ -65,6 +71,9 @@ public final class TextChunker {
         return List.copyOf(chunks);
     }
 
+    /**
+     * Finds the nearest paragraph, line, or word boundary before {@code maxEnd}.
+     */
     private static int findBreakPoint(String text, int start, int maxEnd) {
         int paragraphBreak = text.lastIndexOf("\n\n", maxEnd);
         if (paragraphBreak > start) {

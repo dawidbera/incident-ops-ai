@@ -16,10 +16,16 @@ public class IncidentIngestWorker {
 
     private final IncidentService incidentService;
 
+    /**
+     * Creates the RabbitMQ worker delegating processing to {@link IncidentService}.
+     */
     public IncidentIngestWorker(IncidentService incidentService) {
         this.incidentService = incidentService;
     }
 
+    /**
+     * Consumes an {@link IncidentIngestMessage} from {@code incidents.ingest}; rejects null IDs.
+     */
     @RabbitListener(queues = RabbitMqConfig.INGEST_QUEUE)
     public void onMessage(IncidentIngestMessage message) {
         if (message == null || message.incidentId() == null) {

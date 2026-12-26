@@ -69,6 +69,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
     private final PrintWriter err;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Default constructor used by Picocli at runtime.
+     */
     public AnalyzeLogCommand() {
         this.chatModelSupplier = null;
         this.stdin = System.in;
@@ -93,6 +96,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
         this.objectMapper = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     }
 
+    /**
+     * Executes log analysis and optional incident submission; returns {@code 0} on success or {@code 1} on error.
+     */
     @Override
     public Integer call() {
         try {
@@ -117,6 +123,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
         }
     }
 
+    /**
+     * Reads log text from {@code stdin} when {@code inputPath} is {@code "-"}, otherwise from disk.
+     */
     private String readInput() throws IOException {
         if ("-".equals(inputPath)) {
             return new String(stdin.readAllBytes(), StandardCharsets.UTF_8);
@@ -124,6 +133,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
         return Files.readString(Path.of(inputPath), StandardCharsets.UTF_8);
     }
 
+    /**
+     * Resolves the {@link ChatModel} from test overrides, CLI flags, or {@code INCIDENTOPS_AI_*} env vars.
+     */
     private ChatModel resolveChatModel() {
         if (chatModelSupplier != null) {
             return chatModelSupplier.get();
@@ -148,6 +160,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
         return AiModelFactory.createChatModel(config);
     }
 
+    /**
+     * Formats and writes the structured diagnosis to stdout as plain text or indented JSON.
+     */
     private void printDiagnosis(LogDiagnosis diagnosis) throws IOException {
         if (format == OutputFormat.json) {
             out.println(objectMapper.writeValueAsString(diagnosis));
@@ -159,6 +174,9 @@ public class AnalyzeLogCommand implements Callable<Integer> {
         out.println("JUnit Test Idea: " + diagnosis.suggestedJunitTest());
     }
 
+    /**
+     * Builds a bounded incident description combining diagnosis summary and log excerpt.
+     */
     private String formatIncidentDescription(LogDiagnosis diagnosis, String rawLog) {
         String serviceLabel = (serviceName == null || serviceName.isBlank()) ? "unknown-service" : serviceName;
         String excerpt = rawLog.length() > 1500 ? rawLog.substring(0, 1500) : rawLog;

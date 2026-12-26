@@ -7,5 +7,8 @@ import java.util.List;
  */
 public interface RunbookChunkRetriever {
 
+    /**
+     * Retrieves up to {@code topK} chunks matching {@code question} and allowed for {@code callerRole}.
+     */
     List<RetrievedChunk> retrieve(String question, String serviceName, AccessLevel callerRole, int topK);
 }

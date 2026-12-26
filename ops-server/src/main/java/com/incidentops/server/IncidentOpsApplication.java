@@ -9,6 +9,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class IncidentOpsApplication {
 
+    /**
+     * Boots the Spring Boot application.
+     */
     public static void main(String[] args) {
         SpringApplication.run(IncidentOpsApplication.class, args);
     }

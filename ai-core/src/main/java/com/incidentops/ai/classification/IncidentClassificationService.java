@@ -18,6 +18,9 @@ public class IncidentClassificationService {
     private final IncidentClassifier classifier;
     private final Validator validator;
 
+    /**
+     * Creates a classification service backed by the given {@link ChatModel} and {@link Validator}.
+     */
     public IncidentClassificationService(ChatModel chatModel, Validator validator) {
         Objects.requireNonNull(chatModel, "chatModel must not be null");
         this.validator = Objects.requireNonNull(validator, "validator must not be null");

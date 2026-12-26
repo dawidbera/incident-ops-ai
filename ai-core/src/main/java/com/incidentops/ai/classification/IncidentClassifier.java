@@ -10,6 +10,12 @@ import dev.langchain4j.service.V;
  */
 public interface IncidentClassifier {
 
+    /**
+     * Extracts structured incident metadata from an unstructured incident report.
+     *
+     * @param description raw incident text
+     * @return structured classification record
+     */
     @SystemMessage("""
             You are an expert SRE incident triage engine.
             Classify the incoming incident description into the exact structured fields requested.

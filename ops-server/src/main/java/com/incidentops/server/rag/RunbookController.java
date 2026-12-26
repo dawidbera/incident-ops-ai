@@ -21,16 +21,25 @@ public class RunbookController {
 
     private final RunbookService runbookService;
 
+    /**
+     * Creates the runbook RAG controller backed by {@link RunbookService}.
+     */
     public RunbookController(RunbookService runbookService) {
         this.runbookService = runbookService;
     }
 
+    /**
+     * Indexes a runbook document or updates its chunks if the content hash changed.
+     */
     @PostMapping("/runbooks")
     @ResponseStatus(HttpStatus.CREATED)
     public IndexRunbookResponse indexRunbook(@Valid @RequestBody IndexRunbookRequest request) {
         return runbookService.indexRunbook(request);
     }
 
+    /**
+     * Answers a technical question using RBAC-filtered runbook retrieval and citations.
+     */
     @PostMapping("/rag/query")
     public RunbookRagAnswer queryRag(@Valid @RequestBody RagQueryRequest request) {
         return runbookService.query(request);

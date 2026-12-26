@@ -10,5 +10,8 @@ import java.util.UUID;
  */
 public interface RunbookDocumentRepository extends JpaRepository<RunbookDocumentEntity, UUID> {
 
+    /**
+     * Finds a previously indexed runbook document by its unique {@code sourcePath}.
+     */
     Optional<RunbookDocumentEntity> findBySourcePath(String sourcePath);
 }

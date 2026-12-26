@@ -4,6 +4,7 @@ import com.incidentops.ai.rag.AccessLevel;
 import com.incidentops.ai.rag.RunbookRagAnswer;
 import com.incidentops.ai.rag.RunbookRagService;
 import com.incidentops.ai.rag.TextChunker;
+import com.incidentops.server.config.AiMetrics;
 import com.incidentops.server.rag.dto.IndexRunbookRequest;
 import com.incidentops.server.rag.dto.IndexRunbookResponse;
 import com.incidentops.server.rag.dto.RagQueryRequest;
@@ -32,19 +33,25 @@ public class RunbookService {
     private final EmbeddingModel embeddingModel;
     private final TextChunker textChunker;
     private final RunbookRagService ragService;
+    private final AiMetrics aiMetrics;
 
+    /**
+     * Creates the runbook ingestion and query service.
+     */
     public RunbookService(
             RunbookDocumentRepository documentRepository,
             RunbookChunkStore chunkStore,
             EmbeddingModel embeddingModel,
             TextChunker textChunker,
-            RunbookRagService ragService
+            RunbookRagService ragService,
+            AiMetrics aiMetrics
     ) {
         this.documentRepository = documentRepository;
         this.chunkStore = chunkStore;
         this.embeddingModel = embeddingModel;
         this.textChunker = textChunker;
         this.ragService = ragService;
+        this.aiMetrics = aiMetrics;
     }
 
     /**
@@ -87,12 +94,22 @@ public class RunbookService {
         return new IndexRunbookResponse(document.getId(), inserted, false);
     }
 
+    /**
+     * Executes a role-filtered RAG query and records latency/usage metrics.
+     */
     public RunbookRagAnswer query(RagQueryRequest request) {
         AccessLevel role = request.role() == null ? AccessLevel.PUBLIC : request.role();
         int topK = request.topK() == null ? 4 : request.topK();
-        return ragService.answer(request.question(), request.serviceName(), role, topK);
+        aiMetrics.incrementRagQuery();
+        return aiMetrics.recordLlmOperation(
+                "rag_query",
+                () -> ragService.answer(request.question(), request.serviceName(), role, topK)
+        );
     }
 
+    /**
+     * Splits runbook content into chunks, generates embeddings, and stores each chunk in pgvector.
+     */
     private int embedAndStoreChunks(RunbookDocumentEntity document, String content) {
         List<String> chunks = textChunker.chunk(content);
         for (int i = 0; i < chunks.size(); i++) {
@@ -109,6 +126,9 @@ public class RunbookService {
         return chunks.size();
     }
 
+    /**
+     * Computes a SHA-256 hex digest across document metadata and content to detect changes.
+     */
     private static String computeHash(IndexRunbookRequest request) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

@@ -3,6 +3,7 @@ package com.incidentops.server.incident;
 import com.incidentops.ai.classification.IncidentClassification;
 import com.incidentops.ai.classification.IncidentClassificationService;
 import com.incidentops.ai.classification.IncidentSeverity;
+import com.incidentops.server.config.AiMetrics;
 import com.incidentops.server.config.RabbitMqConfig;
 import com.incidentops.server.incident.dto.CreateIncidentRequest;
 import com.incidentops.server.incident.dto.CreateIncidentResponse;
@@ -33,14 +34,19 @@ public class IncidentService implements IncidentStatusUpdater {
     private final EmbeddingModel embeddingModel;
     private final RabbitTemplate rabbitTemplate;
     private final TransactionTemplate transactionTemplate;
+    private final AiMetrics aiMetrics;
 
+    /**
+     * Creates the incident service coordinating persistence, RabbitMQ publishing, and classification.
+     */
     public IncidentService(
             IncidentRepository incidentRepository,
             IncidentVectorStore vectorStore,
             IncidentClassificationService classificationService,
             EmbeddingModel embeddingModel,
             RabbitTemplate rabbitTemplate,
-            TransactionTemplate transactionTemplate
+            TransactionTemplate transactionTemplate,
+            AiMetrics aiMetrics
     ) {
         this.incidentRepository = incidentRepository;
         this.vectorStore = vectorStore;
@@ -48,6 +54,7 @@ public class IncidentService implements IncidentStatusUpdater {
         this.embeddingModel = embeddingModel;
         this.rabbitTemplate = rabbitTemplate;
         this.transactionTemplate = transactionTemplate;
+        this.aiMetrics = aiMetrics;
     }
 
     /**
@@ -89,7 +96,10 @@ public class IncidentService implements IncidentStatusUpdater {
         IncidentEntity entity = incidentRepository.findById(incidentId)
                 .orElseThrow(() -> new IncidentNotFoundException(incidentId));
 
-        IncidentClassification classification = classificationService.classifyAndValidate(entity.getRawDescription());
+        IncidentClassification classification = aiMetrics.recordLlmOperation(
+                "classify_incident",
+                () -> classificationService.classifyAndValidate(entity.getRawDescription())
+        );
 
         entity.setCategory(classification.category());
         entity.setSeverity(classification.severity());
@@ -103,9 +113,13 @@ public class IncidentService implements IncidentStatusUpdater {
         String embeddingInput = classification.summary() + "\n" + entity.getRawDescription();
         float[] vector = embeddingModel.embed(embeddingInput).content().vector();
         vectorStore.updateEmbedding(incidentId, vector);
+        aiMetrics.incrementClassified();
         log.info("Classified incident {} as {} / {}", incidentId, classification.category(), classification.severity());
     }
 
+    /**
+     * Marks an incident {@code FAILED} after RabbitMQ retry exhaustion.
+     */
     @Override
     @Transactional
     public void markFailed(UUID incidentId) {
@@ -113,9 +127,13 @@ public class IncidentService implements IncidentStatusUpdater {
             entity.setStatus(IncidentStatus.FAILED);
             entity.setUpdatedAt(Instant.now());
             incidentRepository.save(entity);
+            aiMetrics.incrementDlq();
         });
     }
 
+    /**
+     * Retrieves a single incident by UUID or throws {@link IncidentNotFoundException}.
+     */
     @Transactional(readOnly = true)
     public IncidentResponse getIncident(UUID id) {
         IncidentEntity entity = incidentRepository.findById(id)
@@ -123,6 +141,9 @@ public class IncidentService implements IncidentStatusUpdater {
         return IncidentResponse.from(entity);
     }
 
+    /**
+     * Lists incidents matching optional status, severity, and case-insensitive service filters.
+     */
     @Transactional(readOnly = true)
     public List<IncidentResponse> listIncidents(IncidentStatus status, IncidentSeverity severity, String service) {
         String normalizedService = (service == null || service.isBlank()) ? null : service.trim();

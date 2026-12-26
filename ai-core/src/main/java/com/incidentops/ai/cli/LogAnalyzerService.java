@@ -17,6 +17,9 @@ public class LogAnalyzerService {
     private final LogAnalyzer analyzer;
     private final Validator validator;
 
+    /**
+     * Creates a log analyzer service using the given {@link ChatModel} and {@link Validator}.
+     */
     public LogAnalyzerService(ChatModel chatModel, Validator validator) {
         Objects.requireNonNull(chatModel, "chatModel must not be null");
         this.validator = Objects.requireNonNull(validator, "validator must not be null");

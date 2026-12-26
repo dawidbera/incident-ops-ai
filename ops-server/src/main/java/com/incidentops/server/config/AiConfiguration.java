@@ -24,38 +24,59 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(AiProperties.class)
 public class AiConfiguration {
 
+    /**
+     * Registers the default {@link ChatModel} bean when no test override is present.
+     */
     @Bean
     @ConditionalOnMissingBean
     public ChatModel chatModel(AiProperties properties) {
         return AiModelFactory.createChatModel(properties.toProviderConfig());
     }
 
+    /**
+     * Registers the default {@link EmbeddingModel} bean when no test override is present.
+     */
     @Bean
     @ConditionalOnMissingBean
     public EmbeddingModel embeddingModel(AiProperties properties) {
         return AiModelFactory.createEmbeddingModel(properties.toProviderConfig());
     }
 
+    /**
+     * Creates the structured incident classification service backed by Bean Validation.
+     */
     @Bean
     public IncidentClassificationService incidentClassificationService(ChatModel chatModel, Validator validator) {
         return new IncidentClassificationService(chatModel, validator);
     }
 
+    /**
+     * Creates the deterministic markdown/text chunker used for runbook ingestion.
+     */
     @Bean
     public TextChunker textChunker() {
         return new TextChunker();
     }
 
+    /**
+     * Creates the RBAC-aware runbook RAG synthesis service.
+     */
     @Bean
     public RunbookRagService runbookRagService(ChatModel chatModel, RunbookChunkRetriever retriever) {
         return new RunbookRagService(chatModel, retriever);
     }
 
+    /**
+     * Registers LangChain4j {@code @Tool} bindings backed by {@link IncidentBackendPort}.
+     */
     @Bean
     public IncidentTools incidentTools(IncidentBackendPort backendPort) {
         return new IncidentTools(backendPort);
     }
 
+    /**
+     * Creates the conversational assistant service with persistent session memory.
+     */
     @Bean
     public IncidentAssistantService incidentAssistantService(
             ChatModel chatModel,

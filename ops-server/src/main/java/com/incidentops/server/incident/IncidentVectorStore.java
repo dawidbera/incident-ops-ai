@@ -14,6 +14,9 @@ public class IncidentVectorStore {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Creates a pgvector helper using the application {@link JdbcTemplate}.
+     */
     public IncidentVectorStore(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -56,6 +59,9 @@ public class IncidentVectorStore {
         );
     }
 
+    /**
+     * Formats a float array into pgvector's bracketed text representation.
+     */
     private static String toVectorLiteral(float[] vector) {
         StringBuilder sb = new StringBuilder(vector.length * 8 + 2);
         sb.append('[');

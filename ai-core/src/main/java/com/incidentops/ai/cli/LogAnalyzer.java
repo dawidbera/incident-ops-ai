@@ -9,6 +9,13 @@ import dev.langchain4j.service.V;
  */
 public interface LogAnalyzer {
 
+    /**
+     * Analyzes an extracted log snippet and produces a structured {@link LogDiagnosis}.
+     *
+     * @param service service context name
+     * @param snippet bounded log/stack-trace excerpt
+     * @return structured diagnosis record
+     */
     @SystemMessage("""
             You are a senior Java and Spring Boot engineer diagnosing production stack traces.
             Identify the root cause, the suspected class/component, a practical fix, and a concise JUnit 5 regression test idea.

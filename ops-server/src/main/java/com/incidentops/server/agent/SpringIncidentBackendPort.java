@@ -32,6 +32,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
     private final RunbookChunkStore runbookChunkStore;
     private final EmbeddingModel embeddingModel;
 
+    /**
+     * Creates the Spring-backed implementation of {@link IncidentBackendPort}.
+     */
     public SpringIncidentBackendPort(
             IncidentRepository incidentRepository,
             IncidentEscalationRepository escalationRepository,
@@ -46,6 +49,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
         this.embeddingModel = embeddingModel;
     }
 
+    /**
+     * Embeds {@code query} and returns up to {@code limit} semantically similar classified incidents.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<IncidentSummaryView> findSimilarIncidents(String query, int limit) {
@@ -56,6 +62,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
                 .toList();
     }
 
+    /**
+     * Lists recent incidents newest-first, normalizing blank service filters to {@code null}.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<IncidentSummaryView> listRecentIncidents(String serviceName, int limit) {
@@ -66,6 +75,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
                 .toList();
     }
 
+    /**
+     * Fetches summary details for {@code incidentId} or throws {@link IncidentNotFoundException}.
+     */
     @Override
     @Transactional(readOnly = true)
     public IncidentSummaryView getIncidentDetails(UUID incidentId) {
@@ -74,6 +86,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
         return toSummary(entity);
     }
 
+    /**
+     * Aggregates recent non-failed HIGH/CRITICAL incidents to determine {@code HEALTHY} vs {@code DEGRADED}.
+     */
     @Override
     @Transactional(readOnly = true)
     public ServiceHealthView getServiceStatus(String serviceName) {
@@ -86,6 +101,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
         return new ServiceHealthView(serviceName, health, highOrCritical, serviceIncidents.size());
     }
 
+    /**
+     * Retrieves role-filtered runbook citations matching {@code query} and optional {@code serviceName}.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<RunbookCitation> searchRunbooks(String query, String serviceName, AccessLevel role, int limit) {
@@ -94,6 +112,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
                 .toList();
     }
 
+    /**
+     * Marks the incident {@code ESCALATED} and inserts an audit row into {@code incident_escalations}.
+     */
     @Override
     @Transactional
     public EscalationResultView escalateIncident(UUID incidentId, String targetTeam, String reason, String confirmedBy) {
@@ -122,6 +143,9 @@ public class SpringIncidentBackendPort implements IncidentBackendPort {
         );
     }
 
+    /**
+     * Projects an {@link IncidentEntity} into a compact summary for tool output serialization.
+     */
     private static IncidentSummaryView toSummary(IncidentEntity entity) {
         return new IncidentSummaryView(
                 entity.getId(),

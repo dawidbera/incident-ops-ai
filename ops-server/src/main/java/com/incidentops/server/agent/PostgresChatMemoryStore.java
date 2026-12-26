@@ -26,10 +26,16 @@ public class PostgresChatMemoryStore implements ChatMemoryStore {
     private final ChatMessageRepository repository;
     private final Map<String, List<ChatMessage>> sessionCache = new ConcurrentHashMap<>();
 
+    /**
+     * Creates the hybrid memory store backed by {@link ChatMessageRepository}.
+     */
     public PostgresChatMemoryStore(ChatMessageRepository repository) {
         this.repository = repository;
     }
 
+    /**
+     * Returns active session messages from cache or reloads persisted turns from PostgreSQL.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<ChatMessage> getMessages(Object memoryId) {
@@ -51,6 +57,9 @@ public class PostgresChatMemoryStore implements ChatMemoryStore {
         return new ArrayList<>(loaded);
     }
 
+    /**
+     * Updates the in-memory session cache and synchronizes durable {@code USER}/{@code ASSISTANT}/{@code SYSTEM} turns to PostgreSQL.
+     */
     @Override
     @Transactional
     public void updateMessages(Object memoryId, List<ChatMessage> messages) {
@@ -68,6 +77,9 @@ public class PostgresChatMemoryStore implements ChatMemoryStore {
         }
     }
 
+    /**
+     * Clears both cached and persisted messages for the specified session.
+     */
     @Override
     @Transactional
     public void deleteMessages(Object memoryId) {
@@ -76,6 +88,9 @@ public class PostgresChatMemoryStore implements ChatMemoryStore {
         repository.deleteBySessionId(sessionId);
     }
 
+    /**
+     * Reconstructs a LangChain4j {@link ChatMessage} from a stored database row.
+     */
     private static ChatMessage toChatMessage(ChatMessageEntity entity) {
         return switch (entity.getRole()) {
             case "SYSTEM" -> SystemMessage.from(entity.getContent());
@@ -85,6 +100,9 @@ public class PostgresChatMemoryStore implements ChatMemoryStore {
         };
     }
 
+    /**
+     * Maps a text-bearing {@link ChatMessage} to a {@link ChatMessageEntity}, skipping intermediate tool-call frames.
+     */
     private static ChatMessageEntity toEntity(String sessionId, ChatMessage message, Instant timestamp) {
         if (message instanceof SystemMessage sys && sys.text() != null && !sys.text().isBlank()) {
             return new ChatMessageEntity(UUID.randomUUID(), sessionId, "SYSTEM", sys.text(), timestamp);

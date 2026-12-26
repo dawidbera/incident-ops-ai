@@ -20,6 +20,9 @@ public class RunbookRagService {
     private final ChatModel chatModel;
     private final RunbookChunkRetriever retriever;
 
+    /**
+     * Creates a RAG synthesis service using the provided chat model and chunk retriever.
+     */
     public RunbookRagService(ChatModel chatModel, RunbookChunkRetriever retriever) {
         this.chatModel = Objects.requireNonNull(chatModel, "chatModel must not be null");
         this.retriever = Objects.requireNonNull(retriever, "retriever must not be null");
@@ -64,6 +67,9 @@ public class RunbookRagService {
         return new RunbookRagAnswer(answerText, citations);
     }
 
+    /**
+     * Formats numbered runbook excerpts and the user question into a grounded prompt.
+     */
     private static String buildUserPrompt(String question, List<RetrievedChunk> chunks) {
         StringBuilder sb = new StringBuilder();
         sb.append("Question: ").append(question).append("\n\nRunbook Excerpts:\n");

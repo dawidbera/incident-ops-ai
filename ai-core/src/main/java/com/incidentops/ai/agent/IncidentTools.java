@@ -21,10 +21,16 @@ public class IncidentTools {
     private final IncidentBackendPort backend;
     private final ThreadLocal<ToolInvocationContext> contextHolder = new ThreadLocal<>();
 
+    /**
+     * Creates tool bindings backed by the given {@link IncidentBackendPort}.
+     */
     public IncidentTools(IncidentBackendPort backend) {
         this.backend = Objects.requireNonNull(backend, "backend must not be null");
     }
 
+    /**
+     * Initializes per-request thread-local context for role filtering and confirmation checks.
+     */
     void beginRequest(AccessLevel role, boolean confirmedAction, String actor) {
         contextHolder.set(new ToolInvocationContext(
                 role == null ? AccessLevel.PUBLIC : role,
@@ -33,12 +39,18 @@ public class IncidentTools {
         ));
     }
 
+    /**
+     * Clears and returns the thread-local invocation context captured during a turn.
+     */
     ToolInvocationContext endRequest() {
         ToolInvocationContext ctx = contextHolder.get();
         contextHolder.remove();
         return ctx;
     }
 
+    /**
+     * Searches semantically similar classified incidents; clamps {@code limit} to {@code [1, 10]}.
+     */
     @Tool("Find historically similar classified incidents using semantic search")
     public List<IncidentBackendPort.IncidentSummaryView> findSimilarIncidents(
             @P("Symptom or error description to search for") String query,
@@ -49,6 +61,9 @@ public class IncidentTools {
         return backend.findSimilarIncidents(query, bounded);
     }
 
+    /**
+     * Lists recent incidents with optional service filtering; clamps {@code limit} to {@code [1, 10]}.
+     */
     @Tool("List recent incidents, optionally filtered by affected service name")
     public List<IncidentBackendPort.IncidentSummaryView> listRecentIncidents(
             @P("Optional service name filter, or empty string for all services") String serviceName,
@@ -59,6 +74,9 @@ public class IncidentTools {
         return backend.listRecentIncidents(serviceName, bounded);
     }
 
+    /**
+     * Retrieves details for a single incident UUID; throws {@link IllegalArgumentException} on invalid UUID.
+     */
     @Tool("Fetch details of a specific incident by UUID")
     public IncidentBackendPort.IncidentSummaryView getIncidentDetails(
             @P("Incident UUID string") String incidentId
@@ -68,6 +86,9 @@ public class IncidentTools {
         return backend.getIncidentDetails(uuid);
     }
 
+    /**
+     * Returns derived health status for the named service based on recent high/critical incidents.
+     */
     @Tool("Check aggregated health status for a service based on recent incidents")
     public IncidentBackendPort.ServiceHealthView getServiceStatus(
             @P("Service name, e.g. orders-service") String serviceName
@@ -76,6 +97,9 @@ public class IncidentTools {
         return backend.getServiceStatus(serviceName);
     }
 
+    /**
+     * Searches runbooks allowed for the caller's role and appends citations to the request context.
+     */
     @Tool("Search indexed operational runbooks allowed for the caller's role")
     public List<RunbookCitation> searchRunbooks(
             @P("Technical question or error keywords") String query,
@@ -88,6 +112,10 @@ public class IncidentTools {
         return citations;
     }
 
+    /**
+     * Escalates an incident only when the server-side {@code confirmedAction} flag is {@code true};
+     * otherwise records a pending confirmation without mutating state.
+     */
     @Tool("Escalate an incident to an on-call team; requires explicit user confirmation")
     public String escalateIncident(
             @P("Incident UUID string") String incidentId,
@@ -115,6 +143,9 @@ public class IncidentTools {
                 + result.targetTeam() + " (escalationId=" + result.escalationId() + ").";
     }
 
+    /**
+     * Records a tool name in the active request context if present.
+     */
     private void recordToolCall(String name) {
         ToolInvocationContext ctx = contextHolder.get();
         if (ctx != null) {
@@ -122,6 +153,9 @@ public class IncidentTools {
         }
     }
 
+    /**
+     * Returns the active thread-local context or a restrictive default if invoked outside a request.
+     */
     private ToolInvocationContext currentContext() {
         ToolInvocationContext ctx = contextHolder.get();
         if (ctx == null) {

@@ -9,6 +9,13 @@ import dev.langchain4j.service.UserMessage;
  */
 public interface IncidentAssistant {
 
+    /**
+     * Executes one conversational turn within the given session memory and tool environment.
+     *
+     * @param sessionId stable session identifier used to load/save conversation memory
+     * @param message   operator prompt or follow-up question
+     * @return assistant response grounded in tool outputs
+     */
     @SystemMessage("""
             You are IncidentOps AI, a disciplined SRE operational assistant.
             Use the provided Java tools to inspect incidents, service health, or runbooks instead of guessing.
